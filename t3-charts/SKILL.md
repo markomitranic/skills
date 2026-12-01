@@ -25,19 +25,19 @@ The template draws with [Recharts](https://recharts.org) loaded from a CDN and s
 
 ## Chart Type
 
+Be creative with picking the chart type that best represents your data. Consider the nature of your data, the message you want to convey, and the readability of the resulting chart.
+
 - `area`: filled lines over an x axis, optionally stacked.
 - `line`: plain lines over an x axis.
 - `bar`: bars per x value, optionally stacked.
 - `composed`: bars, lines and areas on one shared axis. Give each series a `"mark"` of `bar`, `line` or `area`.
 - `scatter`: points on two numeric axes, one point per row and series. Use `xType` `number` or `date`.
-- `pie`: slices of a whole, one slice per row, from the first series.
-- `donut`: a pie with a hole.
-- `radial`: concentric rings, one per row, from the first series.
+- `pie`: slices of a whole, one slice per row, from the first series. Max 6 rows
+- `donut`: a pie with a hole. Max 6 rows
+- `radial`: concentric rings, one per row, from the first series. Max 6 rows
 - `radar`: one polygon per series around spokes, one spoke per row.
-- `treemap`: nested rectangles sized by value, one per row, from the first series.
-- `funnel`: stacked stages narrowing by value, one per row, from the first series.
-
-Pie, donut, radial, treemap and funnel colour by row, so they take at most six rows.
+- `treemap`: nested rectangles sized by value. Max 6 rows
+- `funnel`: stacked stages narrowing by value. Max 6 rows
 
 ## Shape the data
 
