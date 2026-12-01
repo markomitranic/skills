@@ -1,0 +1,300 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+<script src="https://unpkg.com/recharts@2.15.0/umd/Recharts.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+  .chart { font-family: var(--font-sans); color: var(--foreground); }
+  .chart h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+  .chart p { margin: 0 0 12px; font-size: 12px; color: var(--muted-foreground); }
+
+  .tip {
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    font-size: 12px;
+    min-width: 150px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  }
+  .tip-label { font-weight: 600; margin-bottom: 4px; }
+  .tip-row { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+  .tip-row b { margin-left: auto; font-family: var(--font-mono); font-weight: 500; }
+
+  .swatch { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 12px; color: var(--muted-foreground); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div id="root" class="chart"></div>
+
+<script id="chart-data" type="application/json">
+{
+  "type": "area",
+  "title": "Example",
+  "subtitle": "Replace this JSON block",
+  "x": "date",
+  "xType": "date",
+  "stacked": false,
+  "series": [
+    { "key": "visits", "label": "Visits" },
+    { "key": "signups", "label": "Signups" }
+  ],
+  "rows": [
+    { "date": "2026-11-01", "visits": 120, "signups": 12 },
+    { "date": "2026-11-02", "visits": 180, "signups": 20 },
+    { "date": "2026-11-03", "visits": 150, "signups": 9 },
+    { "date": "2026-11-04", "visits": 210, "signups": 31 }
+  ]
+}
+</script>
+
+<script>
+const spec = JSON.parse(document.getElementById('chart-data').textContent)
+
+const html = htm.bind(React.createElement)
+const {
+  ResponsiveContainer, CartesianGrid, XAxis, YAxis, Tooltip,
+  AreaChart, Area, LineChart, Line, BarChart, Bar, ComposedChart, ScatterChart, Scatter,
+  PieChart, Pie, RadialBarChart, RadialBar, RadarChart, Radar, PolarGrid, PolarAngleAxis,
+  Treemap, FunnelChart, Funnel, LabelList,
+} = Recharts
+
+
+const HEIGHT = 260
+const MARGIN = { top: 4, right: 4, left: -12, bottom: 0 }
+const Y_WIDTH = spec.unit ? 64 : 48
+
+const color = index => `var(--chart-${index + 1})`
+const series = spec.series.map((item, index) => ({ ...item, color: color(index) }))
+const slices = spec.rows.map((row, index) => ({ ...row, fill: color(index) }))
+const valueKey = series[0].key
+const stackId = spec.stacked ? 'stack' : undefined
+const isSliced = ['pie', 'donut', 'radial', 'treemap', 'funnel'].includes(spec.type)
+
+
+const formatX = value => {
+  if (spec.xType === 'date') return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  if (spec.xType === 'number') return formatFull(value)
+  return value
+}
+
+const withUnit = text => {
+  if (!spec.unit) return text
+  if (spec.unit === '%') return `${text}%`
+  return `${text} ${spec.unit}`
+}
+
+const formatCompact = value => withUnit(new Intl.NumberFormat('en', { notation: 'compact' }).format(value))
+const formatFull = value => Number(value).toLocaleString('en')
+const formatValue = value => withUnit(formatFull(value))
+
+const axisTick = { fill: 'var(--muted-foreground)', fontSize: 11 }
+
+
+const TooltipCard = ({ label, items }) => html`
+  <div class="tip">
+    ${label != null && html`<div class="tip-label">${label}</div>`}
+    ${items.map(item => html`
+      <div class="tip-row" key=${item.name}>
+        <span class="swatch" style=${{ background: item.color }}></span>
+        ${item.name}
+        <b>${formatValue(item.value)}</b>
+      </div>
+    `)}
+  </div>
+`
+
+const SeriesTooltip = ({ active, payload, label }) => {
+  if (!active || !payload?.length) return null
+
+  const items = payload.map(item => ({ name: item.name, color: item.color, value: item.value }))
+  return html`<${TooltipCard} label=${formatX(label)} items=${items} />`
+}
+
+const SliceTooltip = ({ active, payload }) => {
+  if (!active || !payload?.length) return null
+
+  const row = payload[0].payload
+  return html`<${TooltipCard} items=${[{ name: row[spec.x], color: row.fill, value: row[valueKey] }]} />`
+}
+
+const PointTooltip = ({ active, payload }) => {
+  if (!active || !payload?.length) return null
+
+  const point = payload[0].payload
+  return html`<${TooltipCard} label=${formatX(point.x)} items=${[{ name: point.label, color: point.color, value: point.y }]} />`
+}
+
+
+const Legend = () => {
+  const items = isSliced
+    ? slices.map(row => ({ key: row[spec.x], label: row[spec.x], color: row.fill }))
+    : series
+
+  if (items.length < 2) return null
+
+  return html`
+    <div class="legend">
+      ${items.map(item => html`
+        <span key=${item.key}>
+          <span class="swatch" style=${{ background: item.color }}></span>
+          ${item.label}
+        </span>
+      `)}
+    </div>
+  `
+}
+
+
+const marks = {
+  area: item => html`
+    <${Area} key=${item.key} dataKey=${item.key} name=${item.label} type="monotone" stackId=${stackId}
+      stroke=${item.color} fill=${item.color} fillOpacity=${0.25} strokeWidth=${1.5}
+      dot=${false} isAnimationActive=${false} />
+  `,
+  line: item => html`
+    <${Line} key=${item.key} dataKey=${item.key} name=${item.label} type="monotone"
+      stroke=${item.color} strokeWidth=${2} dot=${false} isAnimationActive=${false} />
+  `,
+  bar: item => html`
+    <${Bar} key=${item.key} dataKey=${item.key} name=${item.label} stackId=${stackId}
+      fill=${item.color} radius=${spec.stacked ? 0 : [4, 4, 0, 0]} isAnimationActive=${false} />
+  `,
+}
+
+
+const cartesian = (chart, children) => html`
+  <${chart} data=${spec.rows} margin=${MARGIN}>
+    <${CartesianGrid} vertical=${false} stroke="var(--border)" />
+    <${XAxis} dataKey=${spec.x} tickFormatter=${formatX} tickLine=${false} axisLine=${false}
+      minTickGap=${32} tick=${axisTick} />
+    <${YAxis} tickFormatter=${formatCompact} tickLine=${false} axisLine=${false} width=${Y_WIDTH} tick=${axisTick} />
+    <${Tooltip} content=${html`<${SeriesTooltip} />`}
+      cursor=${chart === BarChart ? { fill: 'var(--muted)' } : { stroke: 'var(--border)' }} />
+    ${children}
+  <//>
+`
+
+const scatter = () => html`
+  <${ScatterChart} margin=${MARGIN}>
+    <${CartesianGrid} stroke="var(--border)" />
+    <${XAxis} dataKey="x" type="number" domain=${['auto', 'auto']} tickFormatter=${formatX}
+      tickLine=${false} axisLine=${false} tick=${axisTick} />
+    <${YAxis} dataKey="y" type="number" tickFormatter=${formatCompact}
+      tickLine=${false} axisLine=${false} width=${Y_WIDTH} tick=${axisTick} />
+    <${Tooltip} content=${html`<${PointTooltip} />`} cursor=${{ stroke: 'var(--border)', strokeDasharray: '3 3' }} />
+    ${series.map(item => html`
+      <${Scatter} key=${item.key} name=${item.label} fill=${item.color} isAnimationActive=${false}
+        data=${spec.rows
+          .filter(row => row[item.key] != null)
+          .map(row => ({
+            x: spec.xType === 'date' ? new Date(row[spec.x]).getTime() : row[spec.x],
+            y: row[item.key],
+            label: item.label,
+            color: item.color,
+          }))} />
+    `)}
+  <//>
+`
+
+const pie = innerRadius => html`
+  <${PieChart}>
+    <${Tooltip} content=${html`<${SliceTooltip} />`} />
+    <${Pie} data=${slices} dataKey=${valueKey} nameKey=${spec.x} innerRadius=${innerRadius} outerRadius="90%"
+      stroke="var(--background)" strokeWidth=${2} isAnimationActive=${false} />
+  <//>
+`
+
+const radial = () => html`
+  <${RadialBarChart} data=${slices} innerRadius="20%" outerRadius="100%" startAngle=${90} endAngle=${-270}>
+    <${Tooltip} content=${html`<${SliceTooltip} />`} cursor=${false} />
+    <${RadialBar} dataKey=${valueKey} background=${{ fill: 'var(--muted)' }} cornerRadius=${4} isAnimationActive=${false} />
+  <//>
+`
+
+const TreemapCell = ({ depth, x, y, width, height, fill, ...node }) => {
+  if (depth !== 1) return null
+
+  return html`
+    <g>
+      <rect x=${x} y=${y} width=${width} height=${height} rx=${4}
+        fill=${fill} stroke="var(--background)" strokeWidth=${2} />
+      ${width > 64 && height > 28 && html`
+        <text x=${x + 8} y=${y + 18} fill="var(--background)" fontSize=${12}>${node[spec.x]}</text>
+      `}
+    </g>
+  `
+}
+
+const treemap = () => html`
+  <${Treemap} data=${slices} dataKey=${valueKey} nameKey=${spec.x}
+    content=${html`<${TreemapCell} />`} isAnimationActive=${false}>
+    <${Tooltip} content=${html`<${SliceTooltip} />`} />
+  <//>
+`
+
+const funnel = () => html`
+  <${FunnelChart} margin=${{ top: 4, right: 96, left: 4, bottom: 4 }}>
+    <${Tooltip} content=${html`<${SliceTooltip} />`} />
+    <${Funnel} data=${slices} dataKey=${valueKey} nameKey=${spec.x}
+      stroke="var(--background)" strokeWidth=${2} isAnimationActive=${false}>
+      <${LabelList} dataKey=${spec.x} position="right" fill="var(--muted-foreground)" stroke="none" fontSize=${11} />
+    <//>
+  <//>
+`
+
+const radar = () => html`
+  <${RadarChart} data=${spec.rows} outerRadius="75%">
+    <${PolarGrid} stroke="var(--border)" />
+    <${PolarAngleAxis} dataKey=${spec.x} tick=${axisTick} />
+    <${Tooltip} content=${html`<${SeriesTooltip} />`} />
+    ${series.map(item => html`
+      <${Radar} key=${item.key} dataKey=${item.key} name=${item.label}
+        stroke=${item.color} fill=${item.color} fillOpacity=${0.2} strokeWidth=${1.5} isAnimationActive=${false} />
+    `)}
+  <//>
+`
+
+
+const charts = {
+  area: () => cartesian(AreaChart, series.map(marks.area)),
+  line: () => cartesian(LineChart, series.map(marks.line)),
+  bar: () => cartesian(BarChart, series.map(marks.bar)),
+  composed: () => cartesian(ComposedChart, series.map(item => marks[item.mark ?? 'line'](item))),
+  scatter,
+  pie: () => pie(0),
+  donut: () => pie('55%'),
+  radial,
+  radar,
+  treemap,
+  funnel,
+}
+
+
+const Chart = () => html`
+  <div>
+    ${spec.title && html`<h3>${spec.title}</h3>`}
+    ${spec.subtitle && html`<p>${spec.subtitle}</p>`}
+
+    <div role="img" aria-label=${spec.title || `${spec.type} chart`}>
+      <${ResponsiveContainer} width="100%" height=${HEIGHT}>
+        ${charts[spec.type]()}
+      <//>
+    </div>
+
+    <${Legend} />
+  </div>
+`
+
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${Chart} />`)
+</script>
+</body>
+</html>
