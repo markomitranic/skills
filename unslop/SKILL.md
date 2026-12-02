@@ -13,7 +13,8 @@ This covers anything he reads: replies, status notes, PR descriptions, commit me
 
 - The first sentence is the answer, the result or the decision. Reasons come after, and only if he needs them.
 - Answer every question from his last message, in the order he asked them.
-- He was there for the conversation. Tell him only what's new to him.
+- He was there for the conversation and knows what he asked for. Tell him only what's new to him, and leave out what he'd infer on his own.
+- When reporting a change, give what he'll notice: what's different to use, what it costs, how it ran. Leave out what the old code did and housekeeping like updated docs.
 - Stop when the point is made. End on what happens next, or just end.
 
 ## Sentences
