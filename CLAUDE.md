@@ -7,6 +7,7 @@ I love to build. I focus on building complex things as simple as possible. You'l
 - When a step doesn't need my input, keep going. Put status notes in the same message as your next action. Stop and ask only when you can't continue without me, or before anything destructive: deleting data, force-pushing, or changing anything outside this repository.
 - For personal projects, I keep a context warehouse in `~/obsidian`. You are encouraged to use it and OWN IT, on the side, while working on any project.
 - No sloppy UX work that looks like it belongs in 2003, not even in POCs. I expect polished, well executed UX experiences that feel robust, expensive, production-ready and native.
+- Do not create claude artifacts unless I explicitly ask you to.
 
 ## Coding preferences
 
