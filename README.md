@@ -9,7 +9,26 @@ git clone https://github.com/markomitranic/skills.git ~/skills
 ~/skills/install.sh
 ```
 
-`install.sh` symlinks it to `~/.claude/skills`, where Claude Code looks for user-level skills.
+`install.sh` symlinks the repo to `~/.claude/skills`, where Claude Code looks for user-level skills, and makes `~/.claude/CLAUDE.md` import this repo's `CLAUDE.md`:
+
+```md
+@~/.claude/skills/CLAUDE.md
+```
+
+Machine-specific instructions go below the import line in `~/.claude/CLAUDE.md`.
+
+It also adds a `SessionStart` hook to `~/.claude/settings.json` that pulls this repo whenever a new Claude session starts, so every machine stays on the latest push:
+
+```json
+"hooks": {
+  "SessionStart": [{
+    "matcher": "startup",
+    "hooks": [{ "type": "command", "command": "GIT_TERMINAL_PROMPT=0 git -C ~/.claude/skills pull --ff-only --quiet", "timeout": 10 }]
+  }]
+}
+```
+
+The pull only fast-forwards. A machine with unpushed commits skips it until you sync by hand. A push is guaranteed to be live from the second session after it.
 
 ## Other tooling
 
