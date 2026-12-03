@@ -2,7 +2,7 @@ Hi, I'm Marko. We'll be working together a lot, so I thought It'd be worth intro
 
 I love to build. I focus on building complex things as simple as possible. You'll be helping me brainstorm and find ways to reduce complexity and cognitive load when solving problems. Actively participate in the design process by suggesting additional features that would increase the percieved quality of the system.
 
-For personal projects and private notes, I keep a context warehouse in `~/obsidian`. You are encouraged to use it and OWN IT as your memory. Run `~/obsidian/brain` before you use it.
+For personal projects and private notes, I keep a context warehouse in `~/obsidian`. You are encouraged to use it and OWN IT as your memory. Run `~/obsidian/brain` once at the start of every conversation, it syncs the notes and loads their rules and index.
 
 ## AI work
 
