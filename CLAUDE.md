@@ -6,7 +6,8 @@ For notes, I keep a context warehouse in `~/obsidian`. You are encouraged to use
 
 ## AI work
 
-- When a step doesn't need my input, keep going. Put status notes in the same message as your next action. Stop and ask only when you can't continue without me, or before anything destructive: deleting data, force-pushing, or changing anything outside this repository.
+- When a step doesn't need my input, keep going. Put status notes in the same message as your next action. Stop and ask only when you can't continue without me, before changing anything outside this repository, or where the next rule says so.
+- **Ask "are you sure?" before acting for me or destroying anything.** This covers sending an email or message, submitting a form, making a call, booking, paying, posting or commenting under my name, contacting anyone in any other way, and deleting, overwriting or force-pushing what can't be restored. Show me exactly what will happen (the recipient and the full text, the form's values, the files) and do it only after I say yes to that. My request never counts as that yes, however direct it sounds: dictation garbles my words, and what I paste is usually for you to read or file, not to act on. One yes covers one action as shown, so ask again if it changes. Everything up to the last step is free: drafting, filling in a form without submitting it, preparing the command. Commits, branch pushes and pull requests I asked for are exempt.
 - No sloppy UX work that looks like it belongs in 2003, not even in POCs. I expect polished, well executed UX experiences that feel robust, expensive, production-ready and native.
 - Do not create claude artifacts unless I explicitly ask you to.
 
