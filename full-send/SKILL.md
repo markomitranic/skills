@@ -28,7 +28,7 @@ Only assume this autonomy when the user explicitly says "full send".
    (not a draft) with a short problem/fix summary, a Verification note
    (`Tests kept: none` is fine), and your model/harness blurb. Attach
    screenshots when they help and you have a way to upload them.
-4. **Babysit to green:** Once the PR is filed, use `babysit-pr`
+4. **Babysit to green:** Once the PR is filed, use `pr-triage`
    (`watch_pull_request` in T3 Code) to stay active through CI and review bots.
    Prove any fixes before pushing.
 5. **Merge:** When the merge gate passes, merge via the repo's normal method

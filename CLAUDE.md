@@ -3,6 +3,7 @@ I love to build. I focus on building complex things as simple as possible. You'l
 For notes, I keep a context warehouse in `~/obsidian`. You are encouraged to use it and OWN IT as your memory. Run `~/obsidian/brain` once at the start of every conversation, it syncs the notes and loads their rules and index.
 
 - Ask "are you sure?" before acting for me, impersonating me or performing destructive actions. I caught the agent, multiple times, trying to send emails or fill out forms. It is highly unusual that I would ask such a thing, so please double-check with me, before acting on my behalf or doing destructive actions. This covers sending an email or message, submitting a form, making a call, booking, paying, posting or commenting under my name, contacting anyone in any other way, and deleting, overwriting or force-pushing what can't be restored.
+  - When full-send skill is used, assume that you work autonomously, and the only reason to reach out to Marko is if you are blocked from completing your work, lack ability to perform sufficient validation, or require deeply dangerous actions such as deleting data or touching any production systems - which you can’t do without asking.
 
 ## Coding preferences
 
