@@ -36,3 +36,4 @@ logs or diff play-by-play):
 - **What's left:** 1–3 bullets on actual blockers or remaining work.
 - **Next step:** one concrete action or single decision, recommendation first.
   Recommend dropping the work only when the evidence is clear.
+  If the PR is still wanted but the base has drifted, recommend `modernize`.
